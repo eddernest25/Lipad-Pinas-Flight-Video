@@ -317,6 +317,15 @@
    "from": "RPSP",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-11-29",
+   "style": "intl-music",
+   "flight": "OZ703",
+   "airline": "AAR",
+   "from": "RKSI",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

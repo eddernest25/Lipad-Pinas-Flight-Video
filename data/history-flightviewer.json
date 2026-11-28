@@ -187,6 +187,18 @@
    "variants": {
     "cta": "cta8"
    }
+  },
+  {
+   "date": "2026-11-29",
+   "style": "intl-voice",
+   "flight": "NZ51",
+   "airline": "ANZ",
+   "from": "NZCH",
+   "to": "RJAA",
+   "note": "auto-scheduled 2026-11-29T13:00:00Z voice en-GB-Chirp3-HD-Orus",
+   "variants": {
+    "cta": "cta7"
+   }
   }
  ]
 }

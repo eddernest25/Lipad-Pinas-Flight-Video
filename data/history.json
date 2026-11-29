@@ -326,6 +326,15 @@
    "from": "RKSI",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-11-30",
+   "style": "local-music",
+   "flight": "Z2605",
+   "airline": "APG",
+   "from": "RPLL",
+   "to": "RPVB",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

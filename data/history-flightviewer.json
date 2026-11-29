@@ -199,6 +199,18 @@
    "variants": {
     "cta": "cta7"
    }
+  },
+  {
+   "date": "2026-11-30",
+   "style": "intl-voice",
+   "flight": "FZ46",
+   "airline": "FDB",
+   "from": "OOMS",
+   "to": "OMDB",
+   "note": "auto-scheduled 2026-11-30T13:00:00Z voice en-GB-Chirp3-HD-Aoede",
+   "variants": {
+    "cta": "cta2"
+   }
   }
  ]
 }

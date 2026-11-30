@@ -211,6 +211,18 @@
    "variants": {
     "cta": "cta2"
    }
+  },
+  {
+   "date": "2026-12-01",
+   "style": "intl-voice",
+   "flight": "NZ239",
+   "airline": "ANZ",
+   "from": "NZCH",
+   "to": "YPPH",
+   "note": "auto-scheduled 2026-12-01T13:00:00Z voice en-GB-Chirp3-HD-Kore",
+   "variants": {
+    "cta": "cta6"
+   }
   }
  ]
 }

@@ -30,6 +30,10 @@ parts.push(slot('capCtaDest', SC.capCtaDest));
 parts.push('💬 Comment the route you want to see next!');
 const body = parts.join('\n\n'), text = body + '\n\n' + tags.join(' ');
 const title = `${M.fromCity} to ${city} on ${name} | Lipad Pinas`;
+// Facebook: keep captions 10-400 chars with fewer than 6 hashtags (FB "high quality captions" guidance)
+const fbTags = tags.filter(t => t !== '#Travel').slice(0, 5).join(' ');
+const fbMake = (withOthers, withFare) => [lines[0], hook, [`📏 About ${nice(km50)} km`, withOthers && others.length ? `✈️ Also non-stop: ${others.slice(0, 2).join(', ')}` : '', withFare && fare ? lines.find(l => l.startsWith('💸')) : ''].filter(Boolean).join('\n'), '💬 Comment the route you want to see next!', fbTags].join('\n\n');
+let fb = fbMake(true, true); if (fb.length > 400) fb = fbMake(true, false); if (fb.length > 400) fb = fbMake(false, false); if (fb.length > 400) fb = [lines[0], hook, fbTags].join('\n\n');
 let variants = {}; try { variants = JSON.parse(fs.readFileSync(process.env.VARIANTS_OUT || path.join(__dirname, '..', 'out', 'variants.json'), 'utf8')); } catch (e) {}
-fs.writeFileSync(process.argv[3], JSON.stringify({ facebook: text, youtube: { title: title.slice(0, 100), text: text }, tiktok: { title: (lines[0] + ' · ' + hook + ' ' + tags.join(' ')).slice(0, 150) }, tiktokText: text, variants }, null, 1));
+fs.writeFileSync(process.argv[3], JSON.stringify({ facebook: fb, youtube: { title: title.slice(0, 100), text: text }, tiktok: { title: (lines[0] + ' · ' + hook + ' ' + tags.join(' ')).slice(0, 150) }, tiktokText: text, variants }, null, 1));
 console.log(text);

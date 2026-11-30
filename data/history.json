@@ -335,6 +335,15 @@
    "from": "RPLL",
    "to": "RPVB",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-01",
+   "style": "intl-voice",
+   "flight": "TG620",
+   "airline": "THA",
+   "from": "VTBS",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

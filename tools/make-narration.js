@@ -152,7 +152,7 @@ if (DEST && !GLOBAL) {   // Lipad Pinas: hook -> flight -> distance + average ti
   S.push({ text: `The aircraft touched down at ${B.name}${arrT ? ` at ${arrT} local time` : ''}.` });
   S.push({ text: `Would you fly to ${B.city}? Follow Lipad Pinas for more flights and places to go.` });
 }
-const CLOSINGS = ['Follow Flight Viewer and fly the world with us, one real route at a time.', 'Follow Flight Viewer for more real flights from around the world.', "Follow Flight Viewer, and we'll take you along on the next route.", 'Where should we track next? Tell us in the comments, and follow Flight Viewer.', 'Which route should we fly next? Comment below and follow Flight Viewer.', "Another route is coming soon. Follow Flight Viewer so you don't miss it.", 'Real flights. Real routes. Follow Flight Viewer.', "Follow Flight Viewer. The world's flights, tracked.", "That's the route. Follow Flight Viewer for the next one.", 'Follow Flight Viewer to see where the world is flying next.'];
+const CLOSINGS = ['Follow Flight Viewer and fly the world with us, one real route at a time.', 'Follow Flight Viewer for more real flights from around the world.', "Follow Flight Viewer, and we'll take you along on the next route.", 'Where in the world should we track next? Follow Flight Viewer.', 'Follow Flight Viewer and come fly the next route with us.', "Another route is coming soon. Follow Flight Viewer so you don't miss it.", 'Real flights. Real routes. Follow Flight Viewer.', "Follow Flight Viewer. The world's flights, tracked.", "That's the route. Follow Flight Viewer for the next one.", 'Follow Flight Viewer to see where the world is flying next.'];
 if (GLOBAL) {
   S.length = 0;
   const avg = five(rs && rs.avgMin ? rs.avgMin : mins), an = /^[AEIOU]/i.test(acName) ? 'an' : 'a';
@@ -166,7 +166,7 @@ if (GLOBAL) {
   S.push({ text: `The aircraft touched down at ${B.name}${arrT ? ` at ${arrT} local time` : ''}.` });
   S.push({ text: CLOSINGS[GL.nPosts % CLOSINGS.length] });
 }
-if (!GLOBAL) S.push({ text: 'Comment the route you want to see next.' });   // Flight Viewer: the closing line already asks / follows, no duplicate
+S.push({ text: 'Comment the flight you want to see next.' });   // every voice-over video ends by asking for the next flight (closings above no longer ask, so no duplicate)
 // spread start times evenly by word count; the last line is anchored to the end of the video
 { const w = S.map(s => s.text.split(/\s+/).length), tot = w.reduce((a, b) => a + b, 0); let c = 0; S.forEach((s, i) => { s.want = Math.round((0.3 + (c / tot) * (VIDEO - 0.7 - 4)) * 10) / 10; c += w[i]; }); }
 // spoken form for the voice: no hyphens (TTS reads them as 'dash'), flight codes and acronyms spelled out

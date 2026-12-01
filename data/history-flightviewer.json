@@ -223,6 +223,18 @@
    "variants": {
     "cta": "cta6"
    }
+  },
+  {
+   "date": "2026-12-02",
+   "style": "intl-voice",
+   "flight": "KC171",
+   "airline": "KZR",
+   "from": "UAAA",
+   "to": "RJAA",
+   "note": "auto-scheduled 2026-12-02T13:00:00Z voice en-GB-Chirp3-HD-Kore",
+   "variants": {
+    "cta": "cta1"
+   }
   }
  ]
 }

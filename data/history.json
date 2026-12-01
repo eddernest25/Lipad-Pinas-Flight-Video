@@ -344,6 +344,15 @@
    "from": "VTBS",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-02",
+   "style": "local-voice",
+   "flight": "PR2197",
+   "airline": "GAP",
+   "from": "RPLI",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

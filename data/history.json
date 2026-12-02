@@ -353,6 +353,15 @@
    "from": "RPLI",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-03",
+   "style": "intl-music",
+   "flight": "MH806",
+   "airline": "MAS",
+   "from": "WMKK",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

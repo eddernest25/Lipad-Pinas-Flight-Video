@@ -235,6 +235,19 @@
    "variants": {
     "cta": "cta1"
    }
+  },
+  {
+   "date": "2026-12-03",
+   "style": "intl-voice",
+   "flight": "AI111",
+   "airline": "AIC",
+   "from": "VIDP",
+   "to": "EGLL",
+   "note": "auto-scheduled 2026-12-03T13:00:00Z voice en-GB-Chirp3-HD-Puck",
+   "variants": {
+    "hook": "hook15",
+    "cta": "cta9"
+   }
   }
  ]
 }

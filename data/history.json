@@ -362,6 +362,15 @@
    "from": "WMKK",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-04",
+   "style": "local-music",
+   "flight": "PR2803",
+   "airline": "PAL",
+   "from": "RPLL",
+   "to": "RPMD",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

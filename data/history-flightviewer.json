@@ -260,6 +260,19 @@
    "variants": {
     "cta": "cta3"
    }
+  },
+  {
+   "date": "2026-12-05",
+   "style": "intl-voice",
+   "flight": "KL1001",
+   "airline": "KLM",
+   "from": "EHAM",
+   "to": "EGLL",
+   "note": "auto-scheduled 2026-12-05T13:00:00Z voice en-GB-Chirp3-HD-Fenrir",
+   "variants": {
+    "hook": "hook13",
+    "cta": "cta5"
+   }
   }
  ]
 }

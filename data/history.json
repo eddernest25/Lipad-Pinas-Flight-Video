@@ -371,6 +371,15 @@
    "from": "RPLL",
    "to": "RPMD",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-05",
+   "style": "intl-voice",
+   "flight": "CI701",
+   "airline": "CAL",
+   "from": "RCTP",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

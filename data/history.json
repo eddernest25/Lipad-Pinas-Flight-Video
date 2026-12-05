@@ -380,6 +380,15 @@
    "from": "RCTP",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-06",
+   "style": "local-voice",
+   "flight": "Z2215",
+   "airline": "APG",
+   "from": "RPLL",
+   "to": "RPVE",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

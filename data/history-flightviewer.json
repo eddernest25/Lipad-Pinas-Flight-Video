@@ -273,6 +273,19 @@
     "hook": "hook13",
     "cta": "cta5"
    }
+  },
+  {
+   "date": "2026-12-06",
+   "style": "intl-voice",
+   "flight": "AC856",
+   "airline": "ACA",
+   "from": "CYYZ",
+   "to": "EGLL",
+   "note": "auto-scheduled 2026-12-06T13:00:00Z voice en-GB-Chirp3-HD-Zephyr",
+   "variants": {
+    "hook": "hook17",
+    "cta": "cta10"
+   }
   }
  ]
 }

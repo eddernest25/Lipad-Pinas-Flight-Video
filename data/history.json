@@ -389,6 +389,15 @@
    "from": "RPLL",
    "to": "RPVE",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-07",
+   "style": "intl-music",
+   "flight": "QF19",
+   "airline": "QFA",
+   "from": "YSSY",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

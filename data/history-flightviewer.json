@@ -286,6 +286,19 @@
     "hook": "hook17",
     "cta": "cta10"
    }
+  },
+  {
+   "date": "2026-12-07",
+   "style": "intl-voice",
+   "flight": "JL6",
+   "airline": "JAL",
+   "from": "RJTT",
+   "to": "KJFK",
+   "note": "auto-scheduled 2026-12-07T13:00:00Z voice en-GB-Chirp3-HD-Orus",
+   "variants": {
+    "hook": "hook10",
+    "cta": "cta4"
+   }
   }
  ]
 }

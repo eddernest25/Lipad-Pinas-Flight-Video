@@ -398,6 +398,15 @@
    "from": "YSSY",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-08",
+   "style": "local-music",
+   "flight": "5J505",
+   "airline": "CEB",
+   "from": "RPUT",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

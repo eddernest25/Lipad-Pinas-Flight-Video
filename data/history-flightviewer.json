@@ -299,6 +299,19 @@
     "hook": "hook10",
     "cta": "cta4"
    }
+  },
+  {
+   "date": "2026-12-08",
+   "style": "intl-voice",
+   "flight": "IB711",
+   "airline": "IBE",
+   "from": "LEMD",
+   "to": "EGLL",
+   "note": "auto-scheduled 2026-12-08T13:00:00Z voice en-GB-Chirp3-HD-Aoede",
+   "variants": {
+    "hook": "hook3",
+    "cta": "cta8"
+   }
   }
  ]
 }

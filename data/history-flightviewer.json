@@ -312,6 +312,19 @@
     "hook": "hook3",
     "cta": "cta8"
    }
+  },
+  {
+   "date": "2026-12-09",
+   "style": "intl-voice",
+   "flight": "EY3",
+   "airline": "ETD",
+   "from": "OMAA",
+   "to": "KJFK",
+   "note": "auto-scheduled 2026-12-09T13:00:00Z voice en-GB-Chirp3-HD-Kore",
+   "variants": {
+    "hook": "hook12",
+    "cta": "cta7"
+   }
   }
  ]
 }

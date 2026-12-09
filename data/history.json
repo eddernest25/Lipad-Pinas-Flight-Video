@@ -416,6 +416,15 @@
    "from": "VVTS",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-10",
+   "style": "local-voice",
+   "flight": "PR2363",
+   "airline": "GAP",
+   "from": "RPVM",
+   "to": "RPMD",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

@@ -425,6 +425,15 @@
    "from": "RPVM",
    "to": "RPMD",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-11",
+   "style": "intl-music",
+   "flight": "CZ3091",
+   "airline": "CSN",
+   "from": "ZGGG",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

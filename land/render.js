@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
     const dir = 'out/frames'; fs.mkdirSync(dir, { recursive: true });
     for (let n = 0; n < FPS * DUR; n++) { await page.evaluate(t => window.setTime(t), n / FPS); await page.screenshot({ path: `${dir}/f${String(n).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); if (n % 150 === 0) console.log('frame', n); }
     const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/f%05d.jpg`, ...(music ? ['-stream_loop', '-1', '-i', path.join(root, 'assets/music-local', music), '-af', `afade=t=out:st=${DUR - 2.5}:d=2.5`] : []),
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', String(DUR), '-movflags', '+faststart', 'out/manila-baguio.mp4'], { stdio: 'inherit' });
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', String(DUR), '-movflags', '+faststart', 'out/manila-baguio.mp4'], { stdio: 'inherit' });
     if (f.status) process.exit(f.status);
   }
   console.log('map tiles requested:', cache.size);

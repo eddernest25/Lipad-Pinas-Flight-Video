@@ -53,7 +53,8 @@ window.setTime=async t=>{
   text(`${Math.round((total-km)*R.km/total)} km`,780,1618,60);text('to go',780,1676,30,'#9fb3c8',700);g.globalAlpha=1}
  if(e>0){g.globalAlpha=e;box(60,1380,960,330,40,'rgba(8,20,35,.92)');text('Welcome to Baguio 🌲',540,1458,64);
   text(`About ${Math.round(R.km)} km from Manila`,540,1545,42,'#ffd75e',700);text('Comment the road trip you want next!',540,1640,40,'#fff',700);g.globalAlpha=1}
- if(logo){const w=140,h=w*logo.height/logo.width;g.drawImage(logo,540-w/2,1728,w,h)}
- box(0,1884,W,36,0,'rgba(0,0,0,.55)');text(attr,540,1902,21,'#fff',400);
+ if(logo){const w=140,h=w*logo.height/logo.width;g.drawImage(logo,540-w/2,1718,w,h)}
+ g.font='400 20px "Liberation Sans",Arial';const rows=[''];for(const wd of attr.split(' ')){const n=(rows[rows.length-1]+' '+wd).trim();if(g.measureText(n).width>1040)rows.push(wd);else rows[rows.length-1]=n}
+ box(0,1914-rows.length*26,W,rows.length*26+6,0,'rgba(0,0,0,.6)');rows.forEach((r,i)=>text(r,540,1904-(rows.length-1-i)*26,20,'#fff',400));
 };
 </script>

@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+<script src="https://unpkg.com/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<style>html,body,#c{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6ef;font-family:"Liberation Sans",Arial,sans-serif}
+.p{position:absolute;left:40px;right:40px;background:rgba(8,20,35,.84);border-radius:34px;color:#fff;text-align:center;z-index:9}
+#top{top:70px;padding:30px}#top b{display:block;font-size:70px}#top span{font-size:38px;color:#ffd75e;font-weight:700}
+#bot{bottom:150px;padding:24px;font-size:52px;font-weight:800}
+.cesium-widget-credits{font-size:20px!important}</style>
+<div id="c"></div><div class="p" id="top"><b></b><span></span></div><div class="p" id="bot"></div>
+<script>
+let viewer, ts, R, P, D = [0], total, car = [], H = null;
+const C = Cesium, rad = Math.PI / 180;
+const hav = (a, b) => { const x = Math.sin((b[0] - a[0]) * rad / 2), y = Math.sin((b[1] - a[1]) * rad / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * y * y)); };
+const at = km => { km = Math.max(0, Math.min(total, km)); let a = 0, b = D.length - 1; while (b - a > 1) { const m = (a + b) >> 1; D[m] <= km ? a = m : b = m; } const f = (km - D[a]) / ((D[b] - D[a]) || 1); return [P[a][0] + (P[b][0] - P[a][0]) * f, P[a][1] + (P[b][1] - P[a][1]) * f]; };
+const bearing = (a, b) => Math.atan2(Math.sin((b[1] - a[1]) * rad) * Math.cos(b[0] * rad), Math.cos(a[0] * rad) * Math.sin(b[0] * rad) - Math.sin(a[0] * rad) * Math.cos(b[0] * rad) * Math.cos((b[1] - a[1]) * rad));
+window.init = async (key, route) => {
+  R = route; P = R.points; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + hav(P[i - 1], P[i])); total = D[D.length - 1];
+  viewer = new C.Viewer('c', { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, globe: false, useDefaultRenderLoop: false });
+  viewer.scene.skyBox.show = false; viewer.scene.sun.show = false; viewer.scene.moon.show = false; viewer.scene.backgroundColor = C.Color.fromCssColorString('#9fc6ef');
+  ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 10 });
+  viewer.scene.primitives.add(ts);
+  viewer.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(P.flatMap(p => [p[1], p[0]])), width: 12, clampToGround: true, classificationType: C.ClassificationType.CESIUM_3D_TILE, material: C.Color.fromCssColorString('#ffc928') } });
+  // an original toy car built from boxes: [forward, right, up, length, width, height, colour]
+  car = [[0, 0, 7, 44, 22, 8, '#e8262b'], [-3, 0, 15, 22, 20, 9, '#c11d22'], [-3, 0, 16, 23, 17, 6, '#14233a'], [-3, 0, 20.5, 19, 19, 2, '#e8262b'],
+    [14, 11, 4, 9, 4, 9, '#111111'], [14, -11, 4, 9, 4, 9, '#111111'], [-14, 11, 4, 9, 4, 9, '#111111'], [-14, -11, 4, 9, 4, 9, '#111111'],
+    [22, 7, 8, 1, 5, 3, '#ffe98a'], [22, -7, 8, 1, 5, 3, '#ffe98a'], [-22, 7, 8, 1, 5, 3, '#ff5a3c'], [-22, -7, 8, 1, 5, 3, '#ff5a3c']]
+    .map(([f, r, u, l, w, h, c]) => ({ f, r, u, e: viewer.entities.add({ position: C.Cartesian3.ZERO, box: { dimensions: new C.Cartesian3(w, l, h), material: C.Color.fromCssColorString(c) } }) }));
+  document.querySelector('#top b').textContent = `${R.from.name} → ${R.to.name}`;
+  document.querySelector('#top span').textContent = `About ${Math.round(R.km)} km by road`;
+};
+// km = distance driven; waits until the 3D tiles for this view are loaded
+window.view = async (km, maxMs) => {
+  const p = at(km), head = bearing(at(km - 1.2), at(km + 1.2));
+  const carHead = bearing(at(km - .05), at(km + .05));
+  const range = 1100, pitch = -24 * rad;
+  const aim = h => viewer.camera.lookAt(C.Cartesian3.fromDegrees(p[1], p[0], h), new C.HeadingPitchRange(head, pitch, range));
+  const wait = async () => { const t0 = Date.now(); let ok = 0; for (;;) { viewer.render(); ok = ts.tilesLoaded ? ok + 1 : 0; if (ok >= 2 || Date.now() - t0 > maxMs) return ts.tilesLoaded; await new Promise(r => setTimeout(r, 30)); } };
+  const first = H === null;
+  aim(first ? 60 : H); let loaded = await wait();
+  const ground = () => viewer.scene.sampleHeight(C.Cartographic.fromDegrees(p[1], p[0]), car.map(x => x.e));
+  let g = ground();
+  if (g !== undefined) H = first ? g : H + (g - H) * .12; else if (first) H = 60;
+  if (first) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = g; }
+  aim(H);
+  const base = C.Cartesian3.fromDegrees(p[1], p[0], g === undefined ? H : g);
+  const enu = C.Transforms.eastNorthUpToFixedFrame(base);
+  const q = C.Transforms.headingPitchRollQuaternion(base, new C.HeadingPitchRoll(carHead, 0, 0));
+  const S = 1.6;
+  for (const x of car) {
+    const e = (x.f * Math.sin(carHead) + x.r * Math.cos(carHead)) * S, n = (x.f * Math.cos(carHead) - x.r * Math.sin(carHead)) * S;
+    x.e.position = C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(e, n, x.u * S), new C.Cartesian3()); x.e.orientation = q;
+    if (!x.d) { x.e.box.dimensions = C.Cartesian3.multiplyByScalar(x.e.box.dimensions.getValue(), S, new C.Cartesian3()); x.d = 1; }
+  }
+  document.querySelector('#bot').textContent = `${Math.round(km * R.km / total)} km driven  •  ${Math.round((total - km) * R.km / total)} km to Baguio`;
+  loaded = await wait();
+  return { loaded, h: Math.round(H) };
+};
+window.total = () => total;
+</script>

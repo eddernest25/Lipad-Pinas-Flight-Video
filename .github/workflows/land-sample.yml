@@ -7,25 +7,18 @@ permissions:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-liberation fonts-noto-color-emoji
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-liberation
           npm install
           npx playwright install --with-deps chromium
       - env:
           GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
-        run: node land/route.js && node land/render.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: land-sample
-          path: |
-            out/manila-baguio.mp4
-            out/route.json
-          retention-days: 7
+        run: node land/route.js && node land/render3d.js $(cat land/job3d.txt)
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "land-sample-${{ github.run_number }}" out/manila-baguio.mp4 out/route.json --target land-sample --prerelease --latest=false --title "Land sample (test, not posted)" --notes "Manila to Baguio test render"
+        run: gh release create "land-3d-${{ github.run_number }}" $(ls out/*.png out/*.mp4 2>/dev/null) --target land-sample --prerelease --latest=false --title "Land 3D sample (test, not posted)" --notes "Manila to Baguio 3D test"

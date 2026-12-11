@@ -14,8 +14,11 @@ function decode(s) { let i = 0, la = 0, lo = 0; const out = [], next = () => { l
   } catch (e) {
     console.log('::notice title=Routes API::Google Routes not available (' + e.message + '), using OpenStreetMap routing');
     let g;
-    for (let n = 1; !g; n++) try { const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${A.lon},${A.lat};${B.lon},${B.lat}?overview=full&geometries=geojson`); g = (await r.json()).routes[0]; }
-      catch (err) { if (n === 5) throw err; await new Promise(w => setTimeout(w, 20000)); } res = { source: 'osm', km: g.distance / 1000, min: g.duration / 60, points: g.geometry.coordinates.map(([lo, la]) => [la, lo]) };
+    for (let n = 1; !g; n++) try { const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${A.lon},${A.lat};${B.lon},${B.lat}?overview=full&geometries=geojson&steps=true`); g = (await r.json()).routes[0]; }
+      catch (err) { if (n === 5) throw err; await new Promise(w => setTimeout(w, 20000)); } const st = (g.legs || []).flatMap(l => l.steps), tot = g.distance; let acc = 0, segs = [];
+    for (const s of st) { const lab = (s.ref || s.name || '').split(';')[0].trim(); const a = acc / tot; acc += s.distance; if (!lab && segs.length) { segs[segs.length - 1].b = acc / tot; continue; } if (segs.length && segs[segs.length - 1].n === lab) segs[segs.length - 1].b = acc / tot; else segs.push({ n: lab || 'Local roads', a, b: acc / tot }); }
+    while (segs.length > 7 || segs.some(s => s.b - s.a < .035)) { if (segs.length < 2) break; let k = 0; segs.forEach((s, i) => { if (s.b - s.a < segs[k].b - segs[k].a) k = i; }); const j = k ? k - 1 : 1, m = segs[j]; m.a = Math.min(m.a, segs[k].a); m.b = Math.max(m.b, segs[k].b); segs.splice(k, 1); for (let i = 1; i < segs.length; i++) { if (segs[i].n === segs[i - 1].n) { segs[i - 1].b = segs[i].b; segs.splice(i--, 1); } } }
+    res = { source: 'osm', roads: segs, km: g.distance / 1000, min: g.duration / 60, points: g.geometry.coordinates.map(([lo, la]) => [la, lo]) };
   }
   fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/route.json', JSON.stringify({ ...TRIP, ...res }));
   console.log('route', res.source, res.km.toFixed(1), 'km', Math.round(res.min), 'min', res.points.length, 'points');

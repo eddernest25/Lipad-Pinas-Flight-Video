@@ -60,5 +60,37 @@
    35.612,
    -115.389
   ]
+ ],
+ "places": [
+  {
+   "n": "Cajon Pass",
+   "lat": 34.315,
+   "lon": -117.475,
+   "note": "Gateway through the San Bernardino Mountains"
+  },
+  {
+   "n": "Calico Ghost Town",
+   "lat": 34.947,
+   "lon": -116.867,
+   "note": "Restored 1880s silver mining town"
+  },
+  {
+   "n": "Baker",
+   "lat": 35.2653,
+   "lon": -116.0745,
+   "note": "Home of the giant thermometer"
+  },
+  {
+   "n": "Primm",
+   "lat": 35.611,
+   "lon": -115.389,
+   "note": "Nevada state line casinos"
+  },
+  {
+   "n": "The Las Vegas Strip",
+   "lat": 36.1126,
+   "lon": -115.174,
+   "note": "Journey's end"
+  }
  ]
 }

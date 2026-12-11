@@ -5,10 +5,14 @@ const mx=lon=>(lon+180)/360*256, my=lat=>{const s=Math.sin(lat*Math.PI/180);retu
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), tiles=new Map();
 let R,P,D,total,logo,attr,towns;
 const U=()=>R.units==='mi'?{n:'mi',k:.621371}:{n:'km',k:1};
+let places=[];
 window.init=async(route,attribution)=>{R=route;attr=attribution;P=R.points.map(([a,o])=>[mx(o),my(a),a,o]);D=[0];
  const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[2]-a[2])*r/2),y=Math.sin((b[3]-a[3])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[2]*r)*Math.cos(b[2]*r)*y*y))};
  for(let i=1;i<P.length;i++)D.push(D[i-1]+hav(P[i-1],P[i]));total=D[D.length-1];
  towns=(R.towns||[]).map(([n,a,o])=>{let best=1e9,at=0;P.forEach((p,i)=>{const d=hav(p,[0,0,a,o]);if(d<best){best=d;at=D[i]}});return{n,x:mx(o),y:my(a),d:best,at}}).filter(t=>t.d<6);
+ places=(R.places||[]).slice(0,5).map(p=>{let best=1e9,at=0;P.forEach((q,i)=>{const d=hav(q,[0,0,p.lat,p.lon]);if(d<best){best=d;at=D[i]}});return{...p,at,d:best}}).filter(p=>p.d<9);
+ const Z=16,W2=420,H2=330;for(const p of places){const wx=mx(p.lon)*2**Z,wy=my(p.lat)*2**Z,x0=Math.floor((wx-W2/2)/256),x1=Math.floor((wx+W2/2)/256),y0=Math.floor((wy-H2/2)/256),y1=Math.floor((wy+H2/2)/256);p.imgs=[];
+  for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++){const e=tile(Z,a,b);await e.p;p.imgs.push({e,s:256,dx:a*256-(wx-W2/2),dy:b*256-(wy-H2/2)})}}
  logo=new Image();logo.src='/logo.png';await logo.decode().catch(()=>logo=null);};
 function at(km){km=Math.max(0,Math.min(total,km));let a=0,b=D.length-1;while(b-a>1){const m=(a+b)>>1;D[m]<=km?a=m:b=m}const f=(km-D[a])/((D[b]-D[a])||1);return[P[a][0]+(P[b][0]-P[a][0])*f,P[a][1]+(P[b][1]-P[a][1])*f]}
 // constant speed with a gentle start and stop
@@ -46,11 +50,25 @@ window.setTime=async t=>{
  // passing town
  const near=towns.filter(n=>km>n.at-5&&km<n.at+4).sort((p,q)=>Math.abs(p.at-km)-Math.abs(q.at-km))[0];
  if(near&&t>4&&t<T1){g.font='800 44px "Liberation Sans",Arial';const w=g.measureText('📍 '+near.n).width+60;box(540-w/2,292,w,80,40,'rgba(255,255,255,.95)');text('📍 '+near.n,540,333,44,'#111')}
+ // road list on the left; the road the car is on is highlighted
+ const roads=R.roads||[];
+ if(roads.length&&t>3&&t<T1+.5){const f=km/total,cur=roads.findIndex(r=>f>=r.a&&f<=r.b),rh=70,h=roads.length*rh+70;
+  g.globalAlpha=1-ease((t-T1+.2)/.7);box(24,420,300,h,28,'rgba(8,20,35,.82)');text('ROADS ON THIS TRIP',174,452,21,'#9fb3c8',800);
+  roads.forEach((r,i)=>{const y=480+i*rh,on=i===cur;if(on)box(34,y,280,rh-8,20,'#ffc928');
+   text(r.n.length>13?r.n.slice(0,12)+'…':r.n,174,y+25,30,on?'#111':(f>r.b?'#6f8196':'#fff'),800);
+   text(`${Math.round((r.b-r.a)*R.km*U().k)} ${U().n}`,174,y+51,22,on?'#4a3a00':'#9fb3c8',700)});g.globalAlpha=1}
+ // picture pop-up for up to 5 places along the route
+ const win=total*.052;let pl=null;
+ for(const p of places)if(km>p.at-win&&km<p.at+win&&t<T1){pl=p;break}
+ if(pl&&pl.imgs){const a=Math.min(ease((km-(pl.at-win))/(total*.012)),ease((pl.at+win-km)/(total*.012))),W2=420,H2=330,x=620,y=420;
+  g.globalAlpha=a;box(x-8,y-8,W2+16,H2+130,30,'#fff');g.save();g.beginPath();g.roundRect(x,y,W2,H2,22);g.clip();
+  g.fillStyle='#333';g.fillRect(x,y,W2,H2);for(const q of pl.imgs){if(!q.e.bad)g.drawImage(q.e.i,x+q.dx,y+q.dy,q.s,q.s)}g.restore();
+  g.fillStyle='#e8262b';g.beginPath();g.arc(x+W2/2,y+H2/2,9,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+  text(pl.n,x+W2/2,y+H2+34,36,'#111');text(pl.note,x+W2/2,y+H2+82,22,'#444',600);g.globalAlpha=1}
  // counters, or end card on arrival
  const e=ease((t-T1-.3)/.8);
  if(e<1){g.globalAlpha=1-e;box(60,1560,960,150,34,'rgba(8,20,35,.86)');
-  text(`${Math.round(km*R.km/total*U().k)} ${U().n}`,300,1618,60);text('travelled',300,1676,30,'#9fb3c8',700);
-  text(`${Math.round((total-km)*R.km/total*U().k)} ${U().n}`,780,1618,60);text('to go',780,1676,30,'#9fb3c8',700);g.globalAlpha=1}
+  text(`${Math.round((total-km)*R.km/total*U().k)} ${U().n}`,540,1618,72);text('to go',540,1676,32,'#9fb3c8',700);g.globalAlpha=1}
  if(e>0){g.globalAlpha=e;box(60,1380,960,330,40,'rgba(8,20,35,.92)');text(R.arrive,540,1458,64);
   text(`About ${Math.round(R.km*U().k)} ${U().n} from ${R.from.name}`,540,1545,42,'#ffd75e',700);text('Comment the road trip you want next!',540,1640,40,'#fff',700);g.globalAlpha=1}
  if(logo){const w=140,h=w*logo.height/logo.width;g.drawImage(logo,540-w/2,1718,w,h)}

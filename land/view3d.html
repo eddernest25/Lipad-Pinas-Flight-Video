@@ -33,7 +33,7 @@ window.init = async (key, route) => {
 };
 // km = distance driven; waits until the 3D tiles for this view are loaded
 // route line draped on the 3D ground, only for the stretch the camera will see (the whole route is too heavy for software graphics)
-let line = null, calls = 0;
+let line = null, calls = 0, goal = 60;
 window.road = (a, b) => {
   if (line) viewer.entities.remove(line);
   const pts = [at(a)]; for (let i = 0; i < P.length; i++) if (D[i] > a && D[i] < b && hav(pts[pts.length - 1], P[i]) > .03) pts.push(P[i]); pts.push(at(b));
@@ -49,12 +49,12 @@ window.view = async (km, maxMs) => {
   const first = H === null;
   aim(first ? 60 : H); let loaded = await wait();
   const ground = () => viewer.scene.sampleHeight(C.Cartographic.fromDegrees(p[1], p[0]), car.map(x => x.e));
-  let g = (first || calls++ % 12 === 0) ? ground() : undefined;
-  const gNow = g;
-  if (g !== undefined) H = first ? g : H + (g - H) * .12; else if (first) H = 60;
-  if (first) for (let n = 0; n < 2; n++) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = g; }
+  let g = (first || calls++ % 8 === 0) ? ground() : undefined;
+  if (g !== undefined) goal = g;
+  if (first) { H = g === undefined ? 60 : g; goal = H; } else H += (goal - H) * .15;
+  if (first) for (let n = 0; n < 2; n++) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = goal = g; }
   aim(H);
-  const base = C.Cartesian3.fromDegrees(p[1], p[0], first && gNow !== undefined ? g : H);
+  const base = C.Cartesian3.fromDegrees(p[1], p[0], H + 8);
   const enu = C.Transforms.eastNorthUpToFixedFrame(base);
   const q = C.Transforms.headingPitchRollQuaternion(base, new C.HeadingPitchRoll(carHead, 0, 0));
   const S = lens(H)[2];

@@ -66,31 +66,36 @@
    "n": "Cajon Pass",
    "lat": 34.315,
    "lon": -117.475,
-   "note": "Gateway through the San Bernardino Mountains"
+   "note": "Gateway through the San Bernardino Mountains",
+   "desc": "A 4,190-ft mountain pass that links the Los Angeles basin to the Mojave Desert. Travelers have used it since the 1800s."
   },
   {
    "n": "Calico Ghost Town",
    "lat": 34.947,
    "lon": -116.867,
-   "note": "Restored 1880s silver mining town"
+   "note": "Restored 1880s silver mining town",
+   "desc": "A silver mining town founded in 1881, now restored as a county park. Its old streets and mine tours are open to visitors."
   },
   {
    "n": "Baker",
    "lat": 35.2653,
    "lon": -116.0745,
-   "note": "Home of the giant thermometer"
+   "note": "Home of the giant thermometer",
+   "desc": "The gateway to Death Valley. Its 134-ft thermometer, one of the tallest in the world, marks the 134°F record set there in 1913."
   },
   {
    "n": "Primm",
    "lat": 35.611,
    "lon": -115.389,
-   "note": "Nevada state line casinos"
+   "note": "Nevada state line casinos",
+   "desc": "A resort town right on the Nevada line. For drivers from California, its casinos are the first taste of Nevada."
   },
   {
    "n": "The Las Vegas Strip",
    "lat": 36.1126,
    "lon": -115.174,
-   "note": "Journey's end"
+   "note": "Journey's end",
+   "desc": "About four miles of resorts, casinos and shows, the entertainment heart of Las Vegas."
   }
  ]
 }

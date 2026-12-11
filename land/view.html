@@ -60,11 +60,11 @@ window.setTime=async t=>{
  // picture pop-up for up to 5 places along the route
  const win=total*.052;let pl=null;
  for(const p of places)if(km>p.at-win&&km<p.at+win&&t<T1){pl=p;break}
- if(pl&&pl.imgs){const a=Math.min(ease((km-(pl.at-win))/(total*.012)),ease((pl.at+win-km)/(total*.012))),W2=420,H2=330,x=620,y=420;
-  g.globalAlpha=a;box(x-8,y-8,W2+16,H2+130,30,'#fff');g.save();g.beginPath();g.roundRect(x,y,W2,H2,22);g.clip();
+ if(pl&&pl.imgs){const a=Math.min(ease((km-(pl.at-win))/(total*.012)),ease((pl.at+win-km)/(total*.012))),W2=420,H2=300,x=620,y=420;
+  g.globalAlpha=a;box(x-8,y-8,W2+16,H2+250,30,'#fff');g.save();g.beginPath();g.roundRect(x,y,W2,H2,22);g.clip();
   g.fillStyle='#333';g.fillRect(x,y,W2,H2);for(const q of pl.imgs){if(!q.e.bad)g.drawImage(q.e.i,x+q.dx,y+q.dy,q.s,q.s)}g.restore();
   g.fillStyle='#e8262b';g.beginPath();g.arc(x+W2/2,y+H2/2,9,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
-  text(pl.n,x+W2/2,y+H2+34,36,'#111');text(pl.note,x+W2/2,y+H2+82,22,'#444',600);g.globalAlpha=1}
+  text(pl.n,x+W2/2,y+H2+36,38,'#111');g.font='600 25px "Liberation Sans",Arial';{const ws=(pl.desc||pl.note).split(' ');const rows=[''];for(const w of ws){const nx=(rows[rows.length-1]+' '+w).trim();if(g.measureText(nx).width>W2-10)rows.push(w);else rows[rows.length-1]=nx}rows.slice(0,5).forEach((r,i)=>text(r,x+W2/2,y+H2+80+i*32,25,'#333',600))}g.globalAlpha=1}
  // counters, or end card on arrival
  const e=ease((t-T1-.3)/.8);
  if(e<1){g.globalAlpha=1-e;box(60,1560,960,150,34,'rgba(8,20,35,.86)');

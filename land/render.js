@@ -33,7 +33,7 @@ const server = http.createServer(async (req, res) => {
   const stills = process.argv[2];
   if (stills) { for (const s of stills.split(',')) { await page.evaluate(t => window.setTime(t), +s); await page.screenshot({ path: `out/still_${s}.png` }); } }
   else {
-    const music = path.join(root, 'assets/flightviewer-bg.mp3');
+    const music = path.join(root, 'assets/roadtrip-bg.mp3');
     const dir = 'out/frames'; fs.mkdirSync(dir, { recursive: true });
     for (let n = 0; n < FPS * DUR; n++) { await page.evaluate(t => window.setTime(t), n / FPS); await page.screenshot({ path: `${dir}/f${String(n).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); if (n % 150 === 0) console.log('frame', n); }
     const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/f%05d.jpg`, ...(music ? ['-stream_loop', '-1', '-i', music, '-af', `afade=t=out:st=${DUR - 2.5}:d=2.5`] : []),

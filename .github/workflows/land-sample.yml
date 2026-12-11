@@ -1,0 +1,28 @@
+name: Land route sample
+on:
+  push:
+    branches: [land-sample]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-liberation fonts-noto-color-emoji
+          npm install
+          npx playwright install --with-deps chromium
+      - env:
+          GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
+        run: node land/route.js && node land/render.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: land-sample
+          path: |
+            out/manila-baguio.mp4
+            out/route.json
+          retention-days: 7

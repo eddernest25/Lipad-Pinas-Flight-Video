@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#0b1a12}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,DUR=60,T0=2.5,T1=53.5,g=document.getElementById('c').getContext('2d');
+const mx=lon=>(lon+180)/360*256, my=lat=>{const s=Math.sin(lat*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256};
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), tiles=new Map();
+let R,P,D,total,logo,attr,towns;
+const TOWNS=[['Bocaue',14.798,120.926],['San Fernando, Pampanga',15.029,120.694],['Angeles',15.145,120.588],['Mabalacat',15.223,120.574],['Capas',15.337,120.590],['Tarlac City',15.480,120.598],['Gerona',15.606,120.599],['Paniqui',15.668,120.581],['Urdaneta',15.976,120.571],['Binalonan',16.048,120.598],['Pozorrubio',16.111,120.545],['Rosario, La Union',16.228,120.487],['Pugo',16.298,120.480],['Tuba',16.320,120.561]];
+window.init=async(route,attribution)=>{R=route;attr=attribution;P=R.points.map(([a,o])=>[mx(o),my(a),a,o]);D=[0];
+ const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[2]-a[2])*r/2),y=Math.sin((b[3]-a[3])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[2]*r)*Math.cos(b[2]*r)*y*y))};
+ for(let i=1;i<P.length;i++)D.push(D[i-1]+hav(P[i-1],P[i]));total=D[D.length-1];
+ towns=TOWNS.map(([n,a,o])=>{let best=1e9,at=0;P.forEach((p,i)=>{const d=hav(p,[0,0,a,o]);if(d<best){best=d;at=D[i]}});return{n,x:mx(o),y:my(a),d:best,at}}).filter(t=>t.d<6);
+ logo=new Image();logo.src='/logo.png';await logo.decode().catch(()=>logo=null);};
+function at(km){km=Math.max(0,Math.min(total,km));let a=0,b=D.length-1;while(b-a>1){const m=(a+b)>>1;D[m]<=km?a=m:b=m}const f=(km-D[a])/((D[b]-D[a])||1);return[P[a][0]+(P[b][0]-P[a][0])*f,P[a][1]+(P[b][1]-P[a][1])*f]}
+// constant speed with a gentle start and stop
+const kmAt=t=>{const u=Math.max(0,Math.min(1,(t-T0)/(T1-T0))),e=.07,v=1/(1-e);return total*(u<e?v*u*u/(2*e):u>1-e?1-v*(1-u)*(1-u)/(2*e):v*(u-e/2))};
+const zoomAt=t=>{const C=12.9;return t<7?14.6+(C-14.6)*ease((t-2)/5):t<48?C:C+(14.2-C)*ease((t-48)/7)};
+function tile(z,x,y){const k=z+'/'+x+'/'+y;let e=tiles.get(k);if(!e){const i=new Image();i.src='/tile/'+k;e={i,p:i.decode().catch(()=>{e.bad=1})};tiles.set(k,e)}return e}
+function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function text(s,x,y,size,color='#fff',w=800,align='center'){g.font=`${w} ${size}px "Liberation Sans",Arial,sans-serif`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
+function car(x,y,a){g.save();g.translate(x,y);g.rotate(a);g.scale(1.35,1.35);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=16;g.shadowOffsetY=6;
+ box(-24,-44,48,88,17,'#fff');g.shadowColor='transparent';box(-21,-41,42,82,15,'#e8262b');
+ for(const s of[-1,1]){box(s*24-5,-30,10,18,4,'#111');box(s*24-5,16,10,18,4,'#111')}
+ box(-16,-19,32,15,5,'#14233a');box(-15,-3,30,22,6,'#c11d22');box(-15,21,30,10,4,'#14233a');box(-17,-40,10,7,3,'#ffe98a');box(7,-40,10,7,3,'#ffe98a');g.restore()}
+window.setTime=async t=>{
+ const km=kmAt(t),z=zoomAt(t),k=2**z,pos=at(km);
+ // camera: average of the positions just behind and ahead, so it glides through bends
+ let cx=0,cy=0;for(let i=-6;i<=6;i++){const p=at(kmAt(t+i*.25));cx+=p[0];cy+=p[1]}cx/=13;cy/=13;
+ const sx=x=>(x-cx)*k+W/2, sy=y=>(y-cy)*k+H*0.54;
+ const tz=Math.round(z),s=256*k/2**tz/1,ts=256/2**tz*k,need=[];
+ const x0=Math.floor((cx-W/2/k)/256*2**tz),x1=Math.floor((cx+W/2/k)/256*2**tz),y0=Math.floor((cy-H*0.54/k)/256*2**tz),y1=Math.floor((cy+H*0.46/k)/256*2**tz);
+ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)need.push([x,y,tile(tz,x,y)]);
+ await Promise.all(need.map(n=>n[2].p));
+ g.fillStyle='#17301f';g.fillRect(0,0,W,H);
+ for(const[x,y,e]of need)if(!e.bad)g.drawImage(e.i,sx(x*256/2**tz),sy(y*256/2**tz),ts+1,ts+1);
+ // route
+ g.lineJoin=g.lineCap='round';
+ const line=(a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();const p=at(a);g.moveTo(sx(p[0]),sy(p[1]));for(let i=0;i<P.length;i++)if(D[i]>a&&D[i]<b)g.lineTo(sx(P[i][0]),sy(P[i][1]));const q=at(b);g.lineTo(sx(q[0]),sy(q[1]));g.stroke()};
+ line(km,total,13,'rgba(0,0,0,.45)');line(km,total,7,'#fff');line(0,km,18,'rgba(0,0,0,.45)');line(0,km,11,'#ffc928');
+ const pin=(p,label,c)=>{const x=sx(p[0]),y=sy(p[1]);g.fillStyle=c;g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(x,y,17,0,7);g.fill();g.stroke();g.font='800 34px "Liberation Sans",Arial';const w=g.measureText(label).width+36;box(x-w/2,y-86,w,54,27,'#fff');text(label,x,y-58,34,'#111')};
+ pin(at(0),R.from.name,'#1565c0');pin(at(total),R.to.name,'#2e7d32');
+ const a=at(km-.25),b=at(km+.25);car(sx(pos[0]),sy(pos[1]),Math.atan2(b[0]-a[0],-(b[1]-a[1])));
+ // title
+ box(40,70,1000,190,34,'rgba(8,20,35,.86)');text(`${R.from.name} → ${R.to.name}`,540,134,70);
+ const hm=m=>`${Math.floor(m/60)} h ${String(Math.round(m%60/5)*5).padStart(2,'0')} min`;
+ text(`About ${Math.round(R.km)} km  •  about ${hm(R.min)} drive`,540,213,38,'#ffd75e',700);
+ // passing town
+ const near=towns.filter(n=>km>n.at-5&&km<n.at+4).sort((p,q)=>Math.abs(p.at-km)-Math.abs(q.at-km))[0];
+ if(near&&t>4&&t<T1){g.font='800 44px "Liberation Sans",Arial';const w=g.measureText('📍 '+near.n).width+60;box(540-w/2,292,w,80,40,'rgba(255,255,255,.95)');text('📍 '+near.n,540,333,44,'#111')}
+ // counters, or end card on arrival
+ const e=ease((t-T1-.3)/.8);
+ if(e<1){g.globalAlpha=1-e;box(60,1560,960,150,34,'rgba(8,20,35,.86)');
+  text(`${Math.round(km*R.km/total)} km`,300,1618,60);text('travelled',300,1676,30,'#9fb3c8',700);
+  text(`${Math.round((total-km)*R.km/total)} km`,780,1618,60);text('to go',780,1676,30,'#9fb3c8',700);g.globalAlpha=1}
+ if(e>0){g.globalAlpha=e;box(60,1380,960,330,40,'rgba(8,20,35,.92)');text('Welcome to Baguio 🌲',540,1458,64);
+  text(`About ${Math.round(R.km)} km from Manila`,540,1545,42,'#ffd75e',700);text('Comment the road trip you want next!',540,1640,40,'#fff',700);g.globalAlpha=1}
+ if(logo){const w=140,h=w*logo.height/logo.width;g.drawImage(logo,540-w/2,1728,w,h)}
+ box(0,1884,W,36,0,'rgba(0,0,0,.55)');text(attr,540,1902,21,'#fff',400);
+};
+</script>

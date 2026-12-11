@@ -2,7 +2,14 @@
 // node land/render3d.js clip START SECS   -> video clip starting START km before the destination
 const http = require('http'), fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), { chromium } = require('playwright');
 const KEY = process.env.GOOGLE_MAP_TILES_KEY, route = JSON.parse(fs.readFileSync('out/route.json')), [mode, startArg, secsArg] = process.argv.slice(2);
-const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(fs.readFileSync(path.join(__dirname, 'view3d.html'))); });
+const CES = path.join(__dirname, '..', 'node_modules/cesium/Build/Cesium'), TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const server = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(fs.readFileSync(path.join(__dirname, 'view3d.html'))); }
+  const f = path.join(CES, u.replace(/^\/cesium\//, ''));
+  if (u.startsWith('/cesium/') && f.startsWith(CES) && fs.existsSync(f)) { r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); return fs.createReadStream(f).pipe(r); }
+  r.writeHead(404); r.end();
+});
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

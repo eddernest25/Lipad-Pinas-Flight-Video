@@ -15,6 +15,7 @@ jobs:
       - run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-liberation
           npm install
+          npm install --no-save cesium@1.124.0 playwright
           npx playwright install --with-deps chromium
       - env:
           GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}

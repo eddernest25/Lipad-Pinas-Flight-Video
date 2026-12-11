@@ -81,8 +81,8 @@ async function loadMapData() {
   borderPx = MD.borders.map(conv);
   // cities the route passes close to (<=45 km) get emphasised labels
   const pts = P.filter((_, i) => i % 8 === 0), kmx = Math.PI / 180 * 6371;
-  for (const c of MD.cities) { if (c[3] < 60000) break;
-    for (const p of pts) { const dy = (p.lat - c[1]) * kmx, dx = ((((p.lon - c[2]) % 360) + 540) % 360 - 180) * kmx * Math.cos(c[1] * Math.PI / 180); if (dx * dx + dy * dy < 45 * 45) { routeCities.add(c); break; } } }
+  for (const c of MD.cities) { if (c[3] < (CFG.morePlaces ? 15000 : 60000)) break;
+    for (const p of pts) { const dy = (p.lat - c[1]) * kmx, dx = ((((p.lon - c[2]) % 360) + 540) % 360 - 180) * kmx * Math.cos(c[1] * Math.PI / 180); if (dx * dx + dy * dy < (CFG.morePlaces ? 80 * 80 : 45 * 45)) { routeCities.add(c); break; } } }
 }
 function drawVectorBase(z, ox, oy) {
   const wp = worldPx(z);
@@ -109,7 +109,7 @@ function drawLabels(z, ox, oy, cx, tv) {
   if (!MD) return;
   const first = lastTvL === null, dt = first ? 5 : clamp(Math.abs(tv - lastTvL), 0, .25); lastTvL = tv;
   admit = first ? 99 : Math.min(admit + dt * (CFG.labelRate ?? 1.6), 3);       // new labels per second (budget)
-  const CAP_CITY = CFG.cityCap ?? 9, FADE = CFG.labelFade ?? .8;
+  const CAP_CITY = CFG.cityCap ?? (CFG.morePlaces ? 14 : 9), FADE = CFG.labelFade ?? .8;
   const wp = worldPx(z), rects = [], font = (w, px, st) => `${st || ''} ${w} ${px}px Arial, Helvetica, sans-serif`;
   const hit = r => { for (const q of rects) if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return true; return false; };
   const inside = r => r.x >= 22 && r.x + r.w <= W - 22 && r.y >= 60 && r.y + r.h <= H - 40;
@@ -151,7 +151,7 @@ function drawLabels(z, ox, oy, cx, tv) {
       C.push({ k, prio: (onRoute ? 800 : 0) + Math.log10(c[3]) * 100, r, city: true, route: onRoute, draw: al => {
         ctx.beginPath(); ctx.arc(x, y, onRoute ? 7 : 5, 0, 7); ctx.fillStyle = onRoute ? '#ffc933' : '#fff'; ctx.globalAlpha = cityAlpha * al; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(5,12,24,.9)'; ctx.stroke(); ctx.globalAlpha = 1;
         ctx.textAlign = 'left'; ctx.font = f.font; halo(c[0], x + 14, y + size * .35, onRoute ? '#ffd966' : '#fff', cityAlpha * al, '0px'); } }); };
-    let n = 0; for (const c of routeCities) { if (n >= 6) break; if (c[3] >= (z < 8 ? 150000 : 25000)) { add(c, true); n++; } }
+    let n = 0; for (const c of routeCities) { if (n >= (CFG.morePlaces ? 1e9 : 6)) break; if (c[3] >= (CFG.morePlaces ? 15000 : z < 8 ? 150000 : 25000)) { add(c, true); n++; } }
     let m = 0; for (const c of MD.cities) { const k = 'm:' + c[0] + c[1].toFixed(1) + c[2].toFixed(1); if (c[3] < (was(k) ? thr / 3 : thr) || m > 60) break; if (!routeCities.has(c)) { add(c, false); m++; } }
   }
   ctx.letterSpacing = '0px'; ctx.textAlign = 'left';

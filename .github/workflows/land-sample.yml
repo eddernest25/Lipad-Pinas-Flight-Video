@@ -20,6 +20,7 @@ jobs:
       - env:
           GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
         run: node land/route.js && node land/render3d.js $(cat land/job3d.txt)
-      - env:
+      - if: always()
+        env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "land-3d-${{ github.run_number }}" $(ls out/*.png out/*.mp4 2>/dev/null) --target land-sample --prerelease --latest=false --title "Land 3D sample (test, not posted)" --notes "Manila to Baguio 3D test"

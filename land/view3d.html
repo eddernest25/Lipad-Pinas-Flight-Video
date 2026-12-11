@@ -16,14 +16,14 @@ const at = km => { km = Math.max(0, Math.min(total, km)); let a = 0, b = D.lengt
 const bearing = (a, b) => Math.atan2(Math.sin((b[1] - a[1]) * rad) * Math.cos(b[0] * rad), Math.cos(a[0] * rad) * Math.sin(b[0] * rad) - Math.sin(a[0] * rad) * Math.cos(b[0] * rad) * Math.cos((b[1] - a[1]) * rad));
 window.init = async (key, route) => {
   R = route; P = R.points; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + hav(P[i - 1], P[i])); total = D[D.length - 1];
-  viewer = new C.Viewer('c', { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, globe: false, useDefaultRenderLoop: false });
+  viewer = new C.Viewer('c', { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, globe: false, useDefaultRenderLoop: false, msaaSamples: 1 });
+  viewer.resolutionScale = 0.67; viewer.scene.postProcessStages.fxaa.enabled = false; viewer.scene.fog.enabled = false;
   viewer.scene.skyBox.show = false; viewer.scene.sun.show = false; viewer.scene.moon.show = false; viewer.scene.backgroundColor = C.Color.fromCssColorString('#9fc6ef');
   viewer.scene.renderError.addEventListener((s, e) => console.error('render: ' + (e && (e.message || e)) + ' ' + String(e && e.stack).slice(0, 300)));
   if (key === 'test') ts = { tilesLoaded: true }; else {
-  ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 10 });
+  ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 24, skipLevelOfDetail: true });
   viewer.scene.primitives.add(ts); }
-  viewer.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(P.flatMap(p => [p[1], p[0]])), width: 12, clampToGround: true, classificationType: C.ClassificationType.CESIUM_3D_TILE, material: C.Color.fromCssColorString('#ffc928') } });
-  // an original toy car built from boxes: [forward, right, up, length, width, height, colour]
+    // an original toy car built from boxes: [forward, right, up, length, width, height, colour]
   car = [[0, 0, 7, 44, 22, 8, '#e8262b'], [-3, 0, 15, 22, 20, 9, '#c11d22'], [-3, 0, 16, 23, 17, 6, '#14233a'], [-3, 0, 20.5, 19, 19, 2, '#e8262b'],
     [14, 11, 4, 9, 4, 9, '#111111'], [14, -11, 4, 9, 4, 9, '#111111'], [-14, 11, 4, 9, 4, 9, '#111111'], [-14, -11, 4, 9, 4, 9, '#111111'],
     [22, 7, 8, 1, 5, 3, '#ffe98a'], [22, -7, 8, 1, 5, 3, '#ffe98a'], [-22, 7, 8, 1, 5, 3, '#ff5a3c'], [-22, -7, 8, 1, 5, 3, '#ff5a3c']]
@@ -32,20 +32,28 @@ window.init = async (key, route) => {
   document.querySelector('#top span').textContent = `About ${Math.round(R.km)} km by road`;
 };
 // km = distance driven; waits until the 3D tiles for this view are loaded
+// route line draped on the 3D ground, only for the stretch the camera will see (the whole route is too heavy for software graphics)
+let line = null, calls = 0;
+window.road = (a, b) => {
+  if (line) viewer.entities.remove(line);
+  const pts = [at(a)]; for (let i = 0; i < P.length; i++) if (D[i] > a && D[i] < b && hav(pts[pts.length - 1], P[i]) > .03) pts.push(P[i]); pts.push(at(b));
+  line = viewer.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(pts.flatMap(p => [p[1], p[0]])), width: 12, clampToGround: true, classificationType: C.ClassificationType.CESIUM_3D_TILE, material: C.Color.fromCssColorString('#ffc928') } });
+};
 window.view = async (km, maxMs) => {
   const p = at(km), head = bearing(at(km - 1.2), at(km + 1.2));
   const carHead = bearing(at(km - .05), at(km + .05));
   const range = 1100, pitch = -24 * rad;
   const aim = h => viewer.camera.lookAt(C.Cartesian3.fromDegrees(p[1], p[0], h), new C.HeadingPitchRange(head, pitch, range));
-  const wait = async () => { const t0 = Date.now(); let ok = 0; for (;;) { viewer.render(); ok = ts.tilesLoaded ? ok + 1 : 0; if (ok >= 2 || Date.now() - t0 > maxMs) return ts.tilesLoaded; await new Promise(r => setTimeout(r, 30)); } };
+  const wait = async () => { const t0 = Date.now(); for (;;) { viewer.render(); if (ts.tilesLoaded || Date.now() - t0 > maxMs) return ts.tilesLoaded; await new Promise(r => setTimeout(r, 100)); } };
   const first = H === null;
   aim(first ? 60 : H); let loaded = await wait();
   const ground = () => viewer.scene.sampleHeight(C.Cartographic.fromDegrees(p[1], p[0]), car.map(x => x.e));
-  let g = ground();
+  let g = (first || calls++ % 12 === 0) ? ground() : undefined;
+  const gNow = g;
   if (g !== undefined) H = first ? g : H + (g - H) * .12; else if (first) H = 60;
   if (first) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = g; }
   aim(H);
-  const base = C.Cartesian3.fromDegrees(p[1], p[0], g === undefined ? H : g);
+  const base = C.Cartesian3.fromDegrees(p[1], p[0], first && gNow !== undefined ? g : H);
   const enu = C.Transforms.eastNorthUpToFixedFrame(base);
   const q = C.Transforms.headingPitchRollQuaternion(base, new C.HeadingPitchRoll(carHead, 0, 0));
   const S = 1.6;

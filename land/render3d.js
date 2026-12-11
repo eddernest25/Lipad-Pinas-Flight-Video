@@ -21,22 +21,23 @@ const server = http.createServer((q, r) => {
   await page.evaluate(([k, r]) => window.init(k, r), [KEY, route]);
   const total = await page.evaluate(() => window.total());
   if (mode === 'stills') {
-    for (const [name, km] of [['1_manila', .3], ['2_plains', total * .45], ['3_foothills', total - 30], ['4_mountains', total - 14], ['5_baguio', total - .6]]) {
-      await page.evaluate(() => { H = null; });
-      const t = Date.now(), r = await page.evaluate(k => window.view(k, 60000), km);
-      await page.screenshot({ path: `out/${name}.png` }); console.log(name, JSON.stringify(r), Date.now() - t, 'ms');
+    for (const [name, km] of [['4_mountains', total - 14], ['5_baguio', total - .6], ['2_plains', total * .45]]) {
+      await page.evaluate(k => { H = null; window.road(k - 1.5, k + 5); }, km);
+      const t = Date.now(), r = await page.evaluate(k => window.view(k, 90000), km);
+      await page.screenshot({ path: `out/${name}.png`, timeout: 180000 }); console.log(name, JSON.stringify(r), Date.now() - t, 'ms');
     }
   } else {
-    const fps = 24, n = fps * +secsArg, from = total - +startArg, speed = .35;   // km driven per video second
+    const fps = 15, n = fps * +secsArg, from = total - +startArg, speed = .35;   // km driven per video second
     fs.mkdirSync('out/frames', { recursive: true }); const t = Date.now();
+    await page.evaluate(k => window.road(k - 1.5, k + 11), from);
     for (let i = 0; i < n; i++) {
       await page.evaluate(k => window.view(k, i ? 12000 : 60000), from + speed * i / fps);
-      await page.screenshot({ path: `out/frames/f${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 });
-      if (i % 24 === 0) console.log('frame', i, ((Date.now() - t) / 1000).toFixed(0) + 's');
+      await page.screenshot({ path: `out/frames/f${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90, timeout: 180000 });
+      if (i % 15 === 0) console.log('frame', i, ((Date.now() - t) / 1000).toFixed(0) + 's');
     }
     const dir = path.join(__dirname, '..', 'assets/music-local'), music = path.join(dir, fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).sort()[0]);
     const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', 'out/frames/f%05d.jpg', '-stream_loop', '-1', '-i', music, '-af', `afade=t=out:st=${+secsArg - 2}:d=2`,
-      '-c:v', 'libx264', '-crf', '25', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', secsArg, '-movflags', '+faststart', 'out/manila-baguio-3d.mp4'], { stdio: 'inherit' });
+      '-r', '30', '-c:v', 'libx264', '-crf', '25', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', secsArg, '-movflags', '+faststart', 'out/manila-baguio-3d.mp4'], { stdio: 'inherit' });
     if (f.status) process.exit(f.status);
   }
   await browser.close(); server.close();

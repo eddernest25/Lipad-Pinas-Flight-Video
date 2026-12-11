@@ -33,7 +33,7 @@ const server = http.createServer((q, r) => {
     for (const [from, secs, speed] of scenes) {
       await page.evaluate(([k, e]) => { H = null; window.road(k - 1.5, e); }, [from, from + secs * speed + 6]);
       for (let j = 0; j < secs * fps; j++, i++) {
-        await page.evaluate(k => window.view(k, j ? 15000 : 90000), from + speed * j / fps);
+        await page.evaluate(([k, ms]) => window.view(k, ms), [from + speed * j / fps, j ? 15000 : 90000]);
         await page.screenshot({ path: `out/frames/f${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90, timeout: 180000 });
         if (i % 15 === 0) console.log('frame', i, ((Date.now() - t) / 1000).toFixed(0) + 's');
       }

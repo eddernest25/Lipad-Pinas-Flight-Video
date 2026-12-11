@@ -19,7 +19,9 @@ jobs:
           npx playwright install --with-deps chromium
       - env:
           GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
-        run: node land/route.js && node land/render3d.js $(cat land/job3d.txt)
+        run: |
+          node land/route.js || { echo "routing service unreachable, using the saved route"; mkdir -p out; cp land/route-cache.json out/route.json; }
+          node land/render3d.js $(cat land/job3d.txt)
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}

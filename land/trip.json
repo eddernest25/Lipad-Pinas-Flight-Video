@@ -1,0 +1,64 @@
+{
+ "from": {
+  "name": "Los Angeles",
+  "lat": 34.0537,
+  "lon": -118.2428
+ },
+ "to": {
+  "name": "Las Vegas",
+  "lat": 36.1147,
+  "lon": -115.1728
+ },
+ "units": "mi",
+ "cruise": 12.0,
+ "arrive": "Welcome to Las Vegas 🎰",
+ "region": "US",
+ "slug": "los-angeles-las-vegas",
+ "towns": [
+  [
+   "West Covina",
+   34.069,
+   -117.939
+  ],
+  [
+   "Ontario",
+   34.065,
+   -117.64
+  ],
+  [
+   "Cajon Pass",
+   34.34,
+   -117.446
+  ],
+  [
+   "Victorville",
+   34.527,
+   -117.32
+  ],
+  [
+   "Barstow",
+   34.894,
+   -117.04
+  ],
+  [
+   "Yermo",
+   34.902,
+   -116.825
+  ],
+  [
+   "Baker",
+   35.268,
+   -116.068
+  ],
+  [
+   "Mountain Pass",
+   35.472,
+   -115.54
+  ],
+  [
+   "Primm",
+   35.612,
+   -115.389
+  ]
+ ]
+}

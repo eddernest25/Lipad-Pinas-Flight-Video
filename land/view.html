@@ -4,16 +4,16 @@ const W=1080,H=1920,DUR=60,T0=2.5,T1=53.5,g=document.getElementById('c').getCont
 const mx=lon=>(lon+180)/360*256, my=lat=>{const s=Math.sin(lat*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), tiles=new Map();
 let R,P,D,total,logo,attr,towns;
-const TOWNS=[['Bocaue',14.798,120.926],['San Fernando, Pampanga',15.029,120.694],['Angeles',15.145,120.588],['Mabalacat',15.223,120.574],['Capas',15.337,120.590],['Tarlac City',15.480,120.598],['Gerona',15.606,120.599],['Paniqui',15.668,120.581],['Urdaneta',15.976,120.571],['Binalonan',16.048,120.598],['Pozorrubio',16.111,120.545],['Rosario, La Union',16.228,120.487],['Pugo',16.298,120.480],['Tuba',16.320,120.561]];
+const U=()=>R.units==='mi'?{n:'mi',k:.621371}:{n:'km',k:1};
 window.init=async(route,attribution)=>{R=route;attr=attribution;P=R.points.map(([a,o])=>[mx(o),my(a),a,o]);D=[0];
  const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[2]-a[2])*r/2),y=Math.sin((b[3]-a[3])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[2]*r)*Math.cos(b[2]*r)*y*y))};
  for(let i=1;i<P.length;i++)D.push(D[i-1]+hav(P[i-1],P[i]));total=D[D.length-1];
- towns=TOWNS.map(([n,a,o])=>{let best=1e9,at=0;P.forEach((p,i)=>{const d=hav(p,[0,0,a,o]);if(d<best){best=d;at=D[i]}});return{n,x:mx(o),y:my(a),d:best,at}}).filter(t=>t.d<6);
+ towns=(R.towns||[]).map(([n,a,o])=>{let best=1e9,at=0;P.forEach((p,i)=>{const d=hav(p,[0,0,a,o]);if(d<best){best=d;at=D[i]}});return{n,x:mx(o),y:my(a),d:best,at}}).filter(t=>t.d<6);
  logo=new Image();logo.src='/logo.png';await logo.decode().catch(()=>logo=null);};
 function at(km){km=Math.max(0,Math.min(total,km));let a=0,b=D.length-1;while(b-a>1){const m=(a+b)>>1;D[m]<=km?a=m:b=m}const f=(km-D[a])/((D[b]-D[a])||1);return[P[a][0]+(P[b][0]-P[a][0])*f,P[a][1]+(P[b][1]-P[a][1])*f]}
 // constant speed with a gentle start and stop
 const kmAt=t=>{const u=Math.max(0,Math.min(1,(t-T0)/(T1-T0))),e=.07,v=1/(1-e);return total*(u<e?v*u*u/(2*e):u>1-e?1-v*(1-u)*(1-u)/(2*e):v*(u-e/2))};
-const zoomAt=t=>{const C=12.9;return t<7?14.6+(C-14.6)*ease((t-2)/5):t<48?C:C+(14.2-C)*ease((t-48)/7)};
+const zoomAt=t=>{const C=R.cruise||12.9;return t<7?14.6+(C-14.6)*ease((t-2)/5):t<48?C:C+(14.2-C)*ease((t-48)/7)};
 function tile(z,x,y){const k=z+'/'+x+'/'+y;let e=tiles.get(k);if(!e){const i=new Image();i.src='/tile/'+k;e={i,p:i.decode().catch(()=>{e.bad=1})};tiles.set(k,e)}return e}
 function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
 function text(s,x,y,size,color='#fff',w=800,align='center'){g.font=`${w} ${size}px "Liberation Sans",Arial,sans-serif`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
@@ -42,17 +42,17 @@ window.setTime=async t=>{
  // title
  box(40,70,1000,190,34,'rgba(8,20,35,.86)');text(`${R.from.name} → ${R.to.name}`,540,134,70);
  const hm=m=>`${Math.floor(m/60)} h ${String(Math.round(m%60/5)*5).padStart(2,'0')} min`;
- text(`About ${Math.round(R.km)} km  •  about ${hm(R.min)} drive`,540,213,38,'#ffd75e',700);
+ text(`About ${Math.round(R.km*U().k)} ${U().n}  •  about ${hm(R.min)} drive`,540,213,38,'#ffd75e',700);
  // passing town
  const near=towns.filter(n=>km>n.at-5&&km<n.at+4).sort((p,q)=>Math.abs(p.at-km)-Math.abs(q.at-km))[0];
  if(near&&t>4&&t<T1){g.font='800 44px "Liberation Sans",Arial';const w=g.measureText('📍 '+near.n).width+60;box(540-w/2,292,w,80,40,'rgba(255,255,255,.95)');text('📍 '+near.n,540,333,44,'#111')}
  // counters, or end card on arrival
  const e=ease((t-T1-.3)/.8);
  if(e<1){g.globalAlpha=1-e;box(60,1560,960,150,34,'rgba(8,20,35,.86)');
-  text(`${Math.round(km*R.km/total)} km`,300,1618,60);text('travelled',300,1676,30,'#9fb3c8',700);
-  text(`${Math.round((total-km)*R.km/total)} km`,780,1618,60);text('to go',780,1676,30,'#9fb3c8',700);g.globalAlpha=1}
- if(e>0){g.globalAlpha=e;box(60,1380,960,330,40,'rgba(8,20,35,.92)');text('Welcome to Baguio 🌲',540,1458,64);
-  text(`About ${Math.round(R.km)} km from Manila`,540,1545,42,'#ffd75e',700);text('Comment the road trip you want next!',540,1640,40,'#fff',700);g.globalAlpha=1}
+  text(`${Math.round(km*R.km/total*U().k)} ${U().n}`,300,1618,60);text('travelled',300,1676,30,'#9fb3c8',700);
+  text(`${Math.round((total-km)*R.km/total*U().k)} ${U().n}`,780,1618,60);text('to go',780,1676,30,'#9fb3c8',700);g.globalAlpha=1}
+ if(e>0){g.globalAlpha=e;box(60,1380,960,330,40,'rgba(8,20,35,.92)');text(R.arrive,540,1458,64);
+  text(`About ${Math.round(R.km*U().k)} ${U().n} from ${R.from.name}`,540,1545,42,'#ffd75e',700);text('Comment the road trip you want next!',540,1640,40,'#fff',700);g.globalAlpha=1}
  if(logo){const w=140,h=w*logo.height/logo.width;g.drawImage(logo,540-w/2,1718,w,h)}
  g.font='400 20px "Liberation Sans",Arial';const rows=[''];for(const wd of attr.split(' ')){const n=(rows[rows.length-1]+' '+wd).trim();if(g.measureText(n).width>1040)rows.push(wd);else rows[rows.length-1]=n}
  box(0,1914-rows.length*26,W,rows.length*26+6,0,'rgba(0,0,0,.6)');rows.forEach((r,i)=>text(r,540,1904-(rows.length-1-i)*26,20,'#fff',400));

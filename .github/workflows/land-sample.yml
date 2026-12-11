@@ -20,9 +20,10 @@ jobs:
       - env:
           GOOGLE_MAP_TILES_KEY: ${{ secrets.GOOGLE_MAP_TILES_KEY }}
         run: |
-          node land/route.js || { echo "routing service unreachable, using the saved route"; mkdir -p out; cp land/route-cache.json out/route.json; }
-          node land/render3d.js $(cat land/job3d.txt)
-      - if: always()
-        env:
+          mkdir -p out
+          curl -fsSL -o out/logo.png "https://d8j0ntlcm91z4.cloudfront.net/user_3GDyB9CBU8cUPZRYk1KDgs9JiA9/hf_20261115_020419_2a89c71b-682f-4eb5-8b67-23d52e7222ee.png"
+          node land/route.js
+          node land/render.js
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "land-3d-${{ github.run_number }}" $(ls out/*.png out/*.mp4 2>/dev/null) --target land-sample --prerelease --latest=false --title "Land 3D sample (test, not posted)" --notes "Manila to Baguio 3D test"
+        run: gh release create "land-us-${{ github.run_number }}" out/*.mp4 out/route.json --target land-sample --prerelease --latest=false --title "US road trip sample (test, not posted)" --notes "2D test render"

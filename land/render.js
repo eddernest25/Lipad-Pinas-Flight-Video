@@ -4,13 +4,13 @@ const route = JSON.parse(fs.readFileSync('out/route.json'));
 const cache = new Map(); let session = '';
 async function openSession() {
   const r = await fetch(`https://tile.googleapis.com/v1/createSession?key=${KEY}`, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ mapType: 'satellite', language: 'en-US', region: 'PH', layerTypes: ['layerRoadmap'], overlay: false, scale: 'scaleFactor2x', highDpi: true }) });
+    body: JSON.stringify({ mapType: 'satellite', language: 'en-US', region: route.region || 'PH', layerTypes: ['layerRoadmap'], overlay: false, scale: 'scaleFactor2x', highDpi: true }) });
   const j = await r.json(); if (!r.ok) throw new Error('createSession ' + r.status); session = j.session;
 }
 const server = http.createServer(async (req, res) => {
   const m = req.url.match(/^\/tile\/(\d+)\/(\d+)\/(\d+)$/);
   if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(fs.readFileSync(path.join(__dirname, 'view.html'))); }
-  if (req.url === '/logo.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(fs.readFileSync(path.join(root, 'assets/logo.png'))); }
+  if (req.url === '/logo.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(fs.readFileSync((fs.existsSync('out/logo.png') ? 'out/logo.png' : path.join(root, 'assets/logo.png')))); }
   if (m && KEY) {
     if (!cache.has(req.url)) cache.set(req.url, fetch(`https://tile.googleapis.com/v1/2dtiles/${m[1]}/${m[2]}/${m[3]}?session=${session}&key=${KEY}`).then(async r => ({ s: r.status, b: Buffer.from(await r.arrayBuffer()) })));
     const t = await cache.get(req.url); res.writeHead(t.s, { 'content-type': 'image/jpeg' }); return res.end(t.b);
@@ -33,11 +33,11 @@ const server = http.createServer(async (req, res) => {
   const stills = process.argv[2];
   if (stills) { for (const s of stills.split(',')) { await page.evaluate(t => window.setTime(t), +s); await page.screenshot({ path: `out/still_${s}.png` }); } }
   else {
-    const music = fs.readdirSync(path.join(root, 'assets/music-local')).filter(f => /\.(mp3|m4a|wav)$/.test(f)).sort()[0];
+    const music = path.join(root, 'assets/flightviewer-bg.mp3');
     const dir = 'out/frames'; fs.mkdirSync(dir, { recursive: true });
     for (let n = 0; n < FPS * DUR; n++) { await page.evaluate(t => window.setTime(t), n / FPS); await page.screenshot({ path: `${dir}/f${String(n).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 90 }); if (n % 150 === 0) console.log('frame', n); }
-    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/f%05d.jpg`, ...(music ? ['-stream_loop', '-1', '-i', path.join(root, 'assets/music-local', music), '-af', `afade=t=out:st=${DUR - 2.5}:d=2.5`] : []),
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', String(DUR), '-movflags', '+faststart', 'out/manila-baguio.mp4'], { stdio: 'inherit' });
+    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${dir}/f%05d.jpg`, ...(music ? ['-stream_loop', '-1', '-i', music, '-af', `afade=t=out:st=${DUR - 2.5}:d=2.5`] : []),
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', String(DUR), '-movflags', '+faststart', `out/${route.slug}.mp4`], { stdio: 'inherit' });
     if (f.status) process.exit(f.status);
   }
   console.log('map tiles requested:', cache.size);

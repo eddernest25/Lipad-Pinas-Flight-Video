@@ -18,14 +18,16 @@ window.init = async (key, route) => {
   R = route; P = R.points; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + hav(P[i - 1], P[i])); total = D[D.length - 1];
   viewer = new C.Viewer('c', { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, globe: false, useDefaultRenderLoop: false });
   viewer.scene.skyBox.show = false; viewer.scene.sun.show = false; viewer.scene.moon.show = false; viewer.scene.backgroundColor = C.Color.fromCssColorString('#9fc6ef');
+  viewer.scene.renderError.addEventListener((s, e) => console.error('render: ' + (e && (e.message || e)) + ' ' + String(e && e.stack).slice(0, 300)));
+  if (key === 'test') ts = { tilesLoaded: true }; else {
   ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 10 });
-  viewer.scene.primitives.add(ts);
+  viewer.scene.primitives.add(ts); }
   viewer.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(P.flatMap(p => [p[1], p[0]])), width: 12, clampToGround: true, classificationType: C.ClassificationType.CESIUM_3D_TILE, material: C.Color.fromCssColorString('#ffc928') } });
   // an original toy car built from boxes: [forward, right, up, length, width, height, colour]
   car = [[0, 0, 7, 44, 22, 8, '#e8262b'], [-3, 0, 15, 22, 20, 9, '#c11d22'], [-3, 0, 16, 23, 17, 6, '#14233a'], [-3, 0, 20.5, 19, 19, 2, '#e8262b'],
     [14, 11, 4, 9, 4, 9, '#111111'], [14, -11, 4, 9, 4, 9, '#111111'], [-14, 11, 4, 9, 4, 9, '#111111'], [-14, -11, 4, 9, 4, 9, '#111111'],
     [22, 7, 8, 1, 5, 3, '#ffe98a'], [22, -7, 8, 1, 5, 3, '#ffe98a'], [-22, 7, 8, 1, 5, 3, '#ff5a3c'], [-22, -7, 8, 1, 5, 3, '#ff5a3c']]
-    .map(([f, r, u, l, w, h, c]) => ({ f, r, u, e: viewer.entities.add({ position: C.Cartesian3.ZERO, box: { dimensions: new C.Cartesian3(w, l, h), material: C.Color.fromCssColorString(c) } }) }));
+    .map(([f, r, u, l, w, h, c]) => ({ f, r, u, e: viewer.entities.add({ position: C.Cartesian3.fromDegrees(P[0][1], P[0][0], 100), box: { dimensions: new C.Cartesian3(w, l, h), material: C.Color.fromCssColorString(c) } }) }));
   document.querySelector('#top b').textContent = `${R.from.name} → ${R.to.name}`;
   document.querySelector('#top span').textContent = `About ${Math.round(R.km)} km by road`;
 };

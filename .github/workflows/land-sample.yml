@@ -3,7 +3,7 @@ on:
   push:
     branches: [land-sample]
 permissions:
-  contents: read
+  contents: write
 jobs:
   sample:
     runs-on: ubuntu-latest
@@ -26,3 +26,6 @@ jobs:
             out/manila-baguio.mp4
             out/route.json
           retention-days: 7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "land-sample-${{ github.run_number }}" out/manila-baguio.mp4 out/route.json --target land-sample --prerelease --latest=false --title "Land sample (test, not posted)" --notes "Manila to Baguio test render"

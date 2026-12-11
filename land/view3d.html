@@ -21,7 +21,7 @@ window.init = async (key, route) => {
   viewer.scene.skyBox.show = false; viewer.scene.sun.show = false; viewer.scene.moon.show = false; viewer.scene.backgroundColor = C.Color.fromCssColorString('#9fc6ef');
   viewer.scene.renderError.addEventListener((s, e) => console.error('render: ' + (e && (e.message || e)) + ' ' + String(e && e.stack).slice(0, 300)));
   if (key === 'test') ts = { tilesLoaded: true }; else {
-  ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 24, skipLevelOfDetail: true });
+  ts = await C.Cesium3DTileset.fromUrl('https://tile.googleapis.com/v1/3dtiles/root.json?key=' + key, { showCreditsOnScreen: true, maximumScreenSpaceError: 16 });
   viewer.scene.primitives.add(ts); }
     // an original toy car built from boxes: [forward, right, up, length, width, height, colour]
   car = [[0, 0, 7, 44, 22, 8, '#e8262b'], [-3, 0, 15, 22, 20, 9, '#c11d22'], [-3, 0, 16, 23, 17, 6, '#14233a'], [-3, 0, 20.5, 19, 19, 2, '#e8262b'],
@@ -42,8 +42,9 @@ window.road = (a, b) => {
 window.view = async (km, maxMs) => {
   const p = at(km), head = bearing(at(km - 1.2), at(km + 1.2));
   const carHead = bearing(at(km - .05), at(km + .05));
-  const range = 1100, pitch = -24 * rad;
-  const aim = h => viewer.camera.lookAt(C.Cartesian3.fromDegrees(p[1], p[0], h), new C.HeadingPitchRange(head, pitch, range));
+  // higher and steeper in the mountains so ridges never sit between the camera and the car
+  const lens = h => { const m = Math.max(0, Math.min(1, ((h === null ? 60 : h) - 150) / 600)); return [1100 + 1500 * m, -(24 + 22 * m) * rad, 1.6 + 1.4 * m]; };
+  const aim = h => { const [range, pitch] = lens(h); viewer.camera.lookAt(C.Cartesian3.fromDegrees(p[1], p[0], h), new C.HeadingPitchRange(head, pitch, range)); };
   const wait = async () => { const t0 = Date.now(); for (;;) { viewer.render(); if (ts.tilesLoaded || Date.now() - t0 > maxMs) return ts.tilesLoaded; await new Promise(r => setTimeout(r, 100)); } };
   const first = H === null;
   aim(first ? 60 : H); let loaded = await wait();
@@ -51,16 +52,16 @@ window.view = async (km, maxMs) => {
   let g = (first || calls++ % 12 === 0) ? ground() : undefined;
   const gNow = g;
   if (g !== undefined) H = first ? g : H + (g - H) * .12; else if (first) H = 60;
-  if (first) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = g; }
+  if (first) for (let n = 0; n < 2; n++) { aim(H); loaded = await wait(); g = ground(); if (g !== undefined) H = g; }
   aim(H);
   const base = C.Cartesian3.fromDegrees(p[1], p[0], first && gNow !== undefined ? g : H);
   const enu = C.Transforms.eastNorthUpToFixedFrame(base);
   const q = C.Transforms.headingPitchRollQuaternion(base, new C.HeadingPitchRoll(carHead, 0, 0));
-  const S = 1.6;
+  const S = lens(H)[2];
   for (const x of car) {
     const e = (x.f * Math.sin(carHead) + x.r * Math.cos(carHead)) * S, n = (x.f * Math.cos(carHead) - x.r * Math.sin(carHead)) * S;
     x.e.position = C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(e, n, x.u * S), new C.Cartesian3()); x.e.orientation = q;
-    if (!x.d) { x.e.box.dimensions = C.Cartesian3.multiplyByScalar(x.e.box.dimensions.getValue(), S, new C.Cartesian3()); x.d = 1; }
+    x.d = x.d || x.e.box.dimensions.getValue().clone(); x.e.box.dimensions = C.Cartesian3.multiplyByScalar(x.d, S, new C.Cartesian3());
   }
   document.querySelector('#bot').textContent = `${Math.round(km * R.km / total)} km driven  •  ${Math.round((total - km) * R.km / total)} km to Baguio`;
   loaded = await wait();

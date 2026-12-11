@@ -220,7 +220,7 @@ window.tileList = function (fps, from, to) {
   for (let n = from ?? 0; n <= (to ?? N - 1); n++) {
     const tv = n / fps, u = clamp((tv - intro) / flight, 0, 1), s = stateAt(u), z = zoomAt(u);
     const ox = mx(s.lon, z) - W / 2, oy = my(s.lat, z) - H / 2;
-    const zi = clamp(Math.ceil(z - 0.001), 0, CFG.maxTileZoom || 19), ts = TS * Math.pow(2, z - zi), nn = Math.pow(2, zi), kind = zi >= 9 ? 'lab' : 'plain';
+    const zi = clamp(Math.ceil(z - 0.001), 0, CFG.maxTileZoom || 19), ts = TS * Math.pow(2, z - zi), nn = Math.pow(2, zi), kind = zi >= (CFG.morePlaces ? 10 : 9) ? 'lab' : 'plain';
     const x0 = Math.floor(ox / ts), x1 = Math.floor((ox + W) / ts), y0 = Math.max(0, Math.floor(oy / ts)), y1 = Math.min(nn - 1, Math.floor((oy + H) / ts));
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) set.add(`${kind}/${zi}/${((tx % nn) + nn) % nn}/${ty}`);
   }
@@ -270,7 +270,7 @@ window.setTime = async function (tv) {
 
   if (CFG.tiles === 'google') {
     // tiles: pick the integer zoom just above z so imagery stays sharp, scale down to z; labelled tiles for close zoom
-    const zi = clamp(Math.ceil(z - 0.001), 0, CFG.maxTileZoom || 19), k = Math.pow(2, z - zi), ts = TS * k, n = Math.pow(2, zi), kind = zi >= 9 ? 'lab' : 'plain';
+    const zi = clamp(Math.ceil(z - 0.001), 0, CFG.maxTileZoom || 19), k = Math.pow(2, z - zi), ts = TS * k, n = Math.pow(2, zi), kind = zi >= (CFG.morePlaces ? 10 : 9) ? 'lab' : 'plain';
     const x0 = Math.floor(ox / ts), x1 = Math.floor((ox + W) / ts), y0 = Math.max(0, Math.floor(oy / ts)), y1 = Math.min(n - 1, Math.floor((oy + H) / ts));
     const jobs = [];
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) jobs.push(getTile(kind, zi, tx, ty).then(img => ({ img, tx, ty })));

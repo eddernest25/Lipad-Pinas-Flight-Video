@@ -123,7 +123,13 @@ jobs:
           ZC="${{ inputs.zoom_cruise }}"; DOM=$(node -p "const m=require('./$RAW').meta; m.fromCountry===m.toCountry")
           if [ "${{ inputs.narration }}" = "global" ] && [ "$ZC" = "6.4" ]; then   # Flight Viewer: cruise zoom scales continuously with flight distance (short hop = very close so cities are visible, long = wide)
             GKM=$(node -p "const p=require('./out/track.json').points,r=Math.PI/180,a=p[0],b=p[p.length-1];Math.round(6371*Math.acos(Math.min(1,Math.sin(a.lat*r)*Math.sin(b.lat*r)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r))))")
-            if [ "$GKM" -lt 1500 ]; then ZC=$(node -p "Math.max(6.6, Math.min(10.8, 10.8 - Math.log2(Math.max($GKM,60)/100))).toFixed(1)"); echo "distance $GKM km: cruise zoom $ZC"; fi
+            if [ "$GKM" -lt 1500 ]; then
+              # medium international distances (e.g. Jeddah-Cairo ~1200 km) get up to +0.8 zoom so more place names show mid-flight (domestic unchanged)
+              BOOST=0; [ "$DOM" != "true" ] && BOOST=$(node -p "(0.8*Math.max(0,Math.min(1,($GKM-400)/400))).toFixed(2)")
+              ZC=$(node -p "Math.max(6.6, Math.min(10.8, 10.8 - Math.log2(Math.max($GKM,60)/100) + $BOOST)).toFixed(1)"); echo "distance $GKM km: cruise zoom $ZC (boost $BOOST)"
+            elif [ "$DOM" != "true" ] && [ "$GKM" -lt 4000 ]; then   # 1500-4000 km international: closer than the old fixed 6.4, tapering back to ~6.8 at 4000 km
+              ZC=$(node -p "Math.max(6.8, Math.min(10.8, 10.8 - Math.log2($GKM/100) + 0.8)).toFixed(1)"); echo "distance $GKM km: international mid-range cruise zoom $ZC"
+            fi
           fi
           if [ "${{ inputs.narration }}" = "global" ] && [ "$DOM" != "true" ]; then   # Flight Viewer only: a SHORT international hop gets the same close zoom as a domestic flight so places and names stay readable
             SHKM=$(node -p "const p=require('./out/track.json').points,r=Math.PI/180,a=p[0],b=p[p.length-1];Math.round(6371*Math.acos(Math.min(1,Math.sin(a.lat*r)*Math.sin(b.lat*r)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r))))")

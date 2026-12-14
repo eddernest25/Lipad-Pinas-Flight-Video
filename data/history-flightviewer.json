@@ -387,6 +387,19 @@
     "hook": "hook16",
     "cta": "cta3"
    }
+  },
+  {
+   "date": "2026-12-15",
+   "style": "intl-voice",
+   "flight": "AF2",
+   "airline": "AFR",
+   "from": "LFPG",
+   "to": "KJFK",
+   "note": "auto-scheduled 2026-12-15T13:00:00Z voice en-GB-Chirp3-HD-Orus",
+   "variants": {
+    "hook": "hook14",
+    "cta": "cta5"
+   }
   }
  ]
 }

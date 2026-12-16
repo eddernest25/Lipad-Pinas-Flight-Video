@@ -412,6 +412,19 @@
    "variants": {
     "cta": "cta10"
    }
+  },
+  {
+   "date": "2026-12-17",
+   "style": "intl-voice",
+   "flight": "VY8061",
+   "airline": "VLG",
+   "from": "LFPG",
+   "to": "LEBL",
+   "note": "auto-scheduled 2026-12-17T13:00:00Z voice en-GB-Chirp3-HD-Charon",
+   "variants": {
+    "hook": "hook5",
+    "cta": "cta4"
+   }
   }
  ]
 }

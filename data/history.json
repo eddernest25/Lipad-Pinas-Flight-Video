@@ -461,6 +461,15 @@
    "from": "RPLL",
    "to": "RPVI",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-17",
+   "style": "intl-music",
+   "flight": "SQ900",
+   "airline": "SIA",
+   "from": "WSSS",
+   "to": "RPVM",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

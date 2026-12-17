@@ -470,6 +470,15 @@
    "from": "WSSS",
    "to": "RPVM",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-18",
+   "style": "local-music",
+   "flight": "5J794",
+   "airline": "CEB",
+   "from": "RPME",
+   "to": "RPLL",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

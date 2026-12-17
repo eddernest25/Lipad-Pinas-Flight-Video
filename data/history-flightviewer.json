@@ -425,6 +425,19 @@
     "hook": "hook5",
     "cta": "cta4"
    }
+  },
+  {
+   "date": "2026-12-18",
+   "style": "intl-voice",
+   "flight": "NH126",
+   "airline": "ANA",
+   "from": "RJTT",
+   "to": "KLAX",
+   "note": "auto-scheduled 2026-12-18T13:00:00Z voice en-GB-Chirp3-HD-Kore",
+   "variants": {
+    "hook": "hook15",
+    "cta": "cta8"
+   }
   }
  ]
 }

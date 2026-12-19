@@ -451,6 +451,19 @@
     "hook": "hook1",
     "cta": "cta7"
    }
+  },
+  {
+   "date": "2026-12-20",
+   "style": "intl-voice",
+   "flight": "CM837",
+   "airline": "CMP",
+   "from": "SKBO",
+   "to": "MPTO",
+   "note": "auto-scheduled 2026-12-20T13:00:00Z voice en-GB-Chirp3-HD-Leda",
+   "variants": {
+    "hook": "hook9",
+    "cta": "cta2"
+   }
   }
  ]
 }

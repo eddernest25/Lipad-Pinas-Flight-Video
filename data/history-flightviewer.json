@@ -464,6 +464,19 @@
     "hook": "hook9",
     "cta": "cta2"
    }
+  },
+  {
+   "date": "2026-12-21",
+   "style": "intl-voice",
+   "flight": "QR107",
+   "airline": "QTR",
+   "from": "OTHH",
+   "to": "EGLL",
+   "note": "auto-scheduled 2026-12-21T13:00:00Z voice en-GB-Chirp3-HD-Fenrir",
+   "variants": {
+    "hook": "hook17",
+    "cta": "cta6"
+   }
   }
  ]
 }

@@ -477,6 +477,18 @@
     "hook": "hook17",
     "cta": "cta6"
    }
+  },
+  {
+   "date": "2026-12-22",
+   "style": "intl-voice",
+   "flight": "SQ36",
+   "airline": "SIA",
+   "from": "WSSS",
+   "to": "KLAX",
+   "note": "auto-scheduled 2026-12-22T13:00:00Z voice en-GB-Chirp3-HD-Zephyr",
+   "variants": {
+    "cta": "cta1"
+   }
   }
  ]
 }

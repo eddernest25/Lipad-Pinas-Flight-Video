@@ -526,6 +526,18 @@
     "hook": "hook7",
     "cta": "cta5"
    }
+  },
+  {
+   "date": "2026-12-26",
+   "style": "intl-voice",
+   "flight": "BR183",
+   "airline": "EVA",
+   "from": "RJAA",
+   "to": "RCTP",
+   "note": "auto-scheduled 2026-12-26T13:00:00Z voice en-GB-Chirp3-HD-Kore",
+   "variants": {
+    "cta": "cta10"
+   }
   }
  ]
 }

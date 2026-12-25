@@ -479,6 +479,15 @@
    "from": "RPME",
    "to": "RPLL",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-25",
+   "style": "intl-voice",
+   "flight": "AK590",
+   "airline": "AXM",
+   "from": "WMKK",
+   "to": "RPVM",
+   "note": "auto-scheduled same-day"
   }
  ]
 }

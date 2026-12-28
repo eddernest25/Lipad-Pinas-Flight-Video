@@ -488,6 +488,15 @@
    "from": "WMKK",
    "to": "RPVM",
    "note": "auto-scheduled same-day"
+  },
+  {
+   "date": "2026-12-29",
+   "style": "local-voice",
+   "flight": "Z2711",
+   "airline": "APG",
+   "from": "RPLL",
+   "to": "RPVK",
+   "note": "auto-scheduled same-day (FB+TikTok; YouTube refused by Buffer daily limit)"
   }
  ]
 }

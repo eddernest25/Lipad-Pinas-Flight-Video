@@ -497,6 +497,15 @@
    "from": "RPLL",
    "to": "RPVK",
    "note": "auto-scheduled same-day (FB+TikTok; YouTube refused by Buffer daily limit)"
+  },
+  {
+   "date": "2026-12-30",
+   "style": "intl-music",
+   "flight": "SV871",
+   "airline": "SVA",
+   "from": "RPLL",
+   "to": "OEJN",
+   "note": "auto-scheduled same-day (FB+TikTok; YouTube refused by Buffer plan limit)"
   }
  ]
 }
